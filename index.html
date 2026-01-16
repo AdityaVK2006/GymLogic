@@ -13,48 +13,78 @@
     #ui-overlay { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
 
     /* Rep Counter - Top Center */
-    #rep-counter { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: all; }
-    #rep-counter h1 { margin: 0; font-size: 72px; font-weight: bold; color: #00ff00; text-shadow: 0 0 20px #00ff00; }
-    #rep-counter p { margin: 5px 0 0 0; font-size: 24px; color: #ffff00; text-shadow: 0 0 10px #ffff00; }
+    #rep-counter { position: absolute; top: 2vh; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: all; }
+    #rep-counter h1 { margin: 0; font-size: clamp(48px, 12vw, 96px); font-weight: bold; color: #00ff00; text-shadow: 0 0 20px #00ff00; }
+    #rep-counter p { margin: 0.5vh 0 0 0; font-size: clamp(16px, 4vw, 32px); color: #ffff00; text-shadow: 0 0 10px #ffff00; }
 
     /* Exercise Info - Top Left */
-    #exercise-info { position: absolute; top: 20px; left: 20px; background: rgba(0, 0, 0, 0.7); padding: 15px 25px; border-radius: 10px; border-left: 4px solid #00ff00; pointer-events: all; }
-    #exercise-info h2 { margin: 0 0 8px 0; font-size: 20px; color: #00ff00; text-transform: uppercase; }
-    #exercise-info p { margin: 5px 0; font-size: 14px; color: #aaa; }
+    #exercise-info { position: absolute; top: 1vh; left: 1vw; background: rgba(0, 0, 0, 0.7); padding: clamp(10px, 2vw, 20px); border-radius: 10px; border-left: 4px solid #00ff00; pointer-events: all; max-width: 20vw; }
+    #exercise-info h2 { margin: 0 0 0.5vh 0; font-size: clamp(14px, 2.5vw, 24px); color: #00ff00; text-transform: uppercase; }
+    #exercise-info p { margin: 0.3vh 0; font-size: clamp(10px, 1.5vw, 14px); color: #aaa; }
 
     /* Feedback Panel - Bottom Center */
-    #feedback-panel { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); text-align: center; max-width: 400px; pointer-events: all; }
-    #feedback-text { font-size: 20px; color: #fff; padding: 12px 20px; background: rgba(0, 0, 0, 0.8); border-radius: 8px; border: 2px solid #ff6b6b; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+    #feedback-panel { position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%); text-align: center; max-width: 80vw; pointer-events: all; }
+    #feedback-text { font-size: clamp(14px, 3vw, 24px); color: #fff; padding: clamp(8px, 2vw, 16px); background: rgba(0, 0, 0, 0.8); border-radius: 8px; border: 2px solid #ff6b6b; min-height: 50px; display: flex; align-items: center; justify-content: center; }
     #feedback-text.success { color: #00ff00; border-color: #00ff00; }
     #feedback-text.warning { color: #ffff00; border-color: #ffff00; }
     #feedback-text.error { color: #ff6b6b; border-color: #ff6b6b; }
 
     /* Exercise Selector - Top Right */
-    #exercise-selector { position: absolute; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.8); padding: 15px; border-radius: 10px; border: 2px solid #0088ff; pointer-events: all; }
-    #exercise-selector p { margin: 0 0 12px 0; font-size: 14px; color: #0088ff; text-transform: uppercase; font-weight: bold; }
-    .exercise-btn { background: #0088ff; color: white; border: none; padding: 10px 20px; margin: 5px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s; }
+    #exercise-selector { position: absolute; top: 1vh; right: 1vw; background: rgba(0, 0, 0, 0.8); padding: clamp(10px, 1.5vw, 15px); border-radius: 10px; border: 2px solid #0088ff; pointer-events: all; }
+    #exercise-selector p { margin: 0 0 0.8vh 0; font-size: clamp(10px, 1.5vw, 14px); color: #0088ff; text-transform: uppercase; font-weight: bold; }
+    .exercise-btn { background: #0088ff; color: white; border: none; padding: clamp(6px, 1.2vw, 10px) clamp(12px, 2vw, 20px); margin: clamp(3px, 0.5vw, 5px); border-radius: 6px; cursor: pointer; font-size: clamp(10px, 1.5vw, 14px); font-weight: bold; transition: all 0.3s; white-space: nowrap; }
     .exercise-btn:hover { background: #0066cc; transform: scale(1.05); }
     .exercise-btn.active { background: #00ff00; color: black; box-shadow: 0 0 15px #00ff00; }
 
     /* Side Toggle - Bottom Left */
-    #side-toggle { position: absolute; bottom: 40px; left: 20px; background: rgba(0, 0, 0, 0.8); padding: 15px; border-radius: 10px; border: 2px solid #ff00ff; pointer-events: all; }
-    #side-toggle p { margin: 0 0 10px 0; font-size: 14px; color: #ff00ff; text-transform: uppercase; font-weight: bold; }
-    .side-btn { background: #ff00ff; color: white; border: none; padding: 8px 16px; margin: 5px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s; }
+    #side-toggle { position: absolute; bottom: 5vh; left: 1vw; background: rgba(0, 0, 0, 0.8); padding: clamp(10px, 1.5vw, 15px); border-radius: 10px; border: 2px solid #ff00ff; pointer-events: all; }
+    #side-toggle p { margin: 0 0 0.8vh 0; font-size: clamp(10px, 1.5vw, 14px); color: #ff00ff; text-transform: uppercase; font-weight: bold; }
+    .side-btn { background: #ff00ff; color: white; border: none; padding: clamp(6px, 1.2vw, 10px) clamp(12px, 1.8vw, 16px); margin: clamp(3px, 0.5vw, 5px); border-radius: 6px; cursor: pointer; font-size: clamp(10px, 1.5vw, 14px); font-weight: bold; transition: all 0.3s; white-space: nowrap; }
     .side-btn:hover { background: #dd00dd; }
     .side-btn.active { background: #00ff00; color: black; box-shadow: 0 0 15px #00ff00; }
 
     /* Stats Dashboard - Bottom Right */
-    #stats-dashboard { position: absolute; bottom: 40px; right: 20px; background: rgba(0, 0, 0, 0.8); padding: 15px; border-radius: 10px; border: 2px solid #ffaa00; pointer-events: all; min-width: 200px; }
-    #stats-dashboard h3 { margin: 0 0 10px 0; font-size: 14px; color: #ffaa00; text-transform: uppercase; }
-    .stat-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 14px; color: #aaa; }
+    #stats-dashboard { position: absolute; bottom: 5vh; right: 1vw; background: rgba(0, 0, 0, 0.8); padding: clamp(10px, 1.5vw, 15px); border-radius: 10px; border: 2px solid #ffaa00; pointer-events: all; min-width: fit-content; }
+    #stats-dashboard h3 { margin: 0 0 0.8vh 0; font-size: clamp(10px, 1.5vw, 14px); color: #ffaa00; text-transform: uppercase; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; margin: 0.6vh 0; font-size: clamp(10px, 1.3vw, 14px); color: #aaa; white-space: nowrap; }
     .stat-label { font-weight: bold; color: #ffaa00; }
-    .stat-value { color: #fff; margin-left: 10px; }
+    .stat-value { color: #fff; margin-left: clamp(5px, 1vw, 10px); }
 
     /* Angle Display - Center Right */
-    #angle-display { position: absolute; top: 50%; right: 20px; transform: translateY(-50%); background: rgba(0, 0, 0, 0.8); padding: 20px; border-radius: 10px; border: 2px solid #00ccff; pointer-events: all; text-align: center; }
-    #angle-display h4 { margin: 0 0 8px 0; font-size: 12px; color: #00ccff; text-transform: uppercase; }
-    #angle-display .angle-value { font-size: 48px; font-weight: bold; color: #00ccff; }
-    #angle-display .angle-unit { font-size: 14px; color: #00ccff; }
+    #angle-display { position: absolute; top: 50%; right: 1vw; transform: translateY(-50%); background: rgba(0, 0, 0, 0.8); padding: clamp(12px, 2vw, 20px); border-radius: 10px; border: 2px solid #00ccff; pointer-events: all; text-align: center; }
+    #angle-display h4 { margin: 0 0 0.5vh 0; font-size: clamp(10px, 1.2vw, 12px); color: #00ccff; text-transform: uppercase; }
+    #angle-display .angle-value { font-size: clamp(32px, 8vw, 56px); font-weight: bold; color: #00ccff; }
+    #angle-display .angle-unit { font-size: clamp(10px, 1.5vw, 14px); color: #00ccff; }
+
+    /* Mobile responsiveness */
+    @media (max-width: 768px) {
+      /* Stack controls on mobile */
+      #exercise-selector { top: auto; right: 1vw; bottom: 0.5vh; display: flex; flex-direction: column; }
+      #exercise-selector p { margin: 0; }
+      .exercise-btn { margin: 2px; display: block; width: 100%; }
+
+      #side-toggle { bottom: auto; left: 1vw; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; }
+      #side-toggle p { margin: 0; }
+      .side-btn { margin: 2px; display: block; width: 100%; }
+
+      #angle-display { top: 30%; right: auto; left: 1vw; transform: none; }
+
+      #stats-dashboard { bottom: 0.5vh; right: 1vw; }
+    }
+
+    @media (max-width: 480px) {
+      /* Very small screens */
+      #rep-counter { top: 1vh; }
+      #rep-counter h1 { font-size: clamp(32px, 10vw, 56px); }
+      #rep-counter p { font-size: clamp(12px, 3vw, 18px); }
+
+      #exercise-info { left: 0.5vw; top: 15vh; max-width: 30vw; }
+      
+      #feedback-panel { bottom: 2vh; max-width: 90vw; }
+      #feedback-text { font-size: clamp(12px, 2.5vw, 16px); }
+
+      #angle-display { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
