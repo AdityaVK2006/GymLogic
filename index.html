@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.js" crossorigin="anonymous" type="module"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background-color: black; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    #video { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; transform: scaleX(-1); }
+    #canvas { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; transform: scaleX(-1); }
+
+    /* UI Overlay Container */
+    #ui-overlay { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
+
+    /* Rep Counter - Top Center */
+    #rep-counter { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: all; }
+    #rep-counter h1 { margin: 0; font-size: 72px; font-weight: bold; color: #00ff00; text-shadow: 0 0 20px #00ff00; }
+    #rep-counter p { margin: 5px 0 0 0; font-size: 24px; color: #ffff00; text-shadow: 0 0 10px #ffff00; }
+
+    /* Exercise Info - Top Left */
+    #exercise-info { position: absolute; top: 20px; left: 20px; background: rgba(0, 0, 0, 0.7); padding: 15px 25px; border-radius: 10px; border-left: 4px solid #00ff00; pointer-events: all; }
+    #exercise-info h2 { margin: 0 0 8px 0; font-size: 20px; color: #00ff00; text-transform: uppercase; }
+    #exercise-info p { margin: 5px 0; font-size: 14px; color: #aaa; }
+
+    /* Feedback Panel - Bottom Center */
+    #feedback-panel { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); text-align: center; max-width: 400px; pointer-events: all; }
+    #feedback-text { font-size: 20px; color: #fff; padding: 12px 20px; background: rgba(0, 0, 0, 0.8); border-radius: 8px; border: 2px solid #ff6b6b; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+    #feedback-text.success { color: #00ff00; border-color: #00ff00; }
+    #feedback-text.warning { color: #ffff00; border-color: #ffff00; }
+    #feedback-text.error { color: #ff6b6b; border-color: #ff6b6b; }
+
+    /* Exercise Selector - Top Right */
+    #exercise-selector { position: absolute; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.8); padding: 15px; border-radius: 10px; border: 2px solid #0088ff; pointer-events: all; }
+    #exercise-selector p { margin: 0 0 12px 0; font-size: 14px; color: #0088ff; text-transform: uppercase; font-weight: bold; }
+    .exercise-btn { background: #0088ff; color: white; border: none; padding: 10px 20px; margin: 5px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s; }
+    .exercise-btn:hover { background: #0066cc; transform: scale(1.05); }
+    .exercise-btn.active { background: #00ff00; color: black; box-shadow: 0 0 15px #00ff00; }
+
+    /* Side Toggle - Bottom Left */
+    #side-toggle { position: absolute; bottom: 40px; left: 20px; background: rgba(0, 0, 0, 0.8); padding: 15px; border-radius: 10px; border: 2px solid #ff00ff; pointer-events: all; }
+    #side-toggle p { margin: 0 0 10px 0; font-size: 14px; color: #ff00ff; text-transform: uppercase; font-weight: bold; }
+    .side-btn { background: #ff00ff; color: white; border: none; padding: 8px 16px; margin: 5px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s; }
+    .side-btn:hover { background: #dd00dd; }
+    .side-btn.active { background: #00ff00; color: black; box-shadow: 0 0 15px #00ff00; }
+
+    /* Stats Dashboard - Bottom Right */
+    #stats-dashboard { position: absolute; bottom: 40px; right: 20px; background: rgba(0, 0, 0, 0.8); padding: 15px; border-radius: 10px; border: 2px solid #ffaa00; pointer-events: all; min-width: 200px; }
+    #stats-dashboard h3 { margin: 0 0 10px 0; font-size: 14px; color: #ffaa00; text-transform: uppercase; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 14px; color: #aaa; }
+    .stat-label { font-weight: bold; color: #ffaa00; }
+    .stat-value { color: #fff; margin-left: 10px; }
+
+    /* Angle Display - Center Right */
+    #angle-display { position: absolute; top: 50%; right: 20px; transform: translateY(-50%); background: rgba(0, 0, 0, 0.8); padding: 20px; border-radius: 10px; border: 2px solid #00ccff; pointer-events: all; text-align: center; }
+    #angle-display h4 { margin: 0 0 8px 0; font-size: 12px; color: #00ccff; text-transform: uppercase; }
+    #angle-display .angle-value { font-size: 48px; font-weight: bold; color: #00ccff; }
+    #angle-display .angle-unit { font-size: 14px; color: #00ccff; }
+  </style>
+</head>
+<body>
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas"></canvas>
+
+  <!-- UI Overlay -->
+  <div id="ui-overlay">
+    <!-- Rep Counter -->
+    <div id="rep-counter">
+      <h1 id="counter-display">0</h1>
+      <p id="stage-display">READY</p>
+    </div>
+
+    <!-- Exercise Info -->
+    <div id="exercise-info">
+      <h2 id="exercise-name">BICEP CURL</h2>
+      <p>Side: <span id="side-display">LEFT</span></p>
+      <p>Status: <span id="status-display">Ready Position</span></p>
+    </div>
+
+    <!-- Exercise Selector -->
+    <div id="exercise-selector">
+      <p>Exercise</p>
+      <button class="exercise-btn active" onclick="switchExercise('curl')">Curl</button>
+      <button class="exercise-btn" onclick="switchExercise('squat')">Squat</button>
+      <button class="exercise-btn" onclick="switchExercise('lift')">Lift</button>
+    </div>
+
+    <!-- Side Toggle -->
+    <div id="side-toggle">
+      <p>Side</p>
+      <button class="side-btn active" onclick="switchSide('left')">Left</button>
+      <button class="side-btn" onclick="switchSide('right')">Right</button>
+    </div>
+
+    <!-- Feedback Panel -->
+    <div id="feedback-panel">
+      <div id="feedback-text">Ready to exercise</div>
+    </div>
+
+    <!-- Stats Dashboard -->
+    <div id="stats-dashboard">
+      <h3>Stats</h3>
+      <div class="stat-row">
+        <span class="stat-label">Reps:</span>
+        <span class="stat-value" id="stat-reps">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Good Reps:</span>
+        <span class="stat-value" id="stat-good">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Quality:</span>
+        <span class="stat-value" id="stat-quality">100%</span>
+      </div>
+    </div>
+
+    <!-- Angle Display -->
+    <div id="angle-display">
+      <h4>Angle</h4>
+      <div class="angle-value" id="angle-value">0</div>
+      <div class="angle-unit">°</div>
+    </div>
+  </div>
+
+<script type="module">
+import { DrawingUtils, FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.js";
+
+// Make globals available
+window.DrawingUtils = DrawingUtils;
+window.FilesetResolver = FilesetResolver;
+window.PoseLandmarker = PoseLandmarker;
+
+// --- STATE VARIABLES ---
+let poseLandmarker = undefined;
+let lastVideoTime = -1;
+let state = {
+  counter: 0,
+  stage: null,
+  currentExercise: 'curl', 
+  side: 'left',
+  readyPositionConfirmed: false,
+  consecutiveGoodReps: 0,
+  lastFeedbackTime: 0,
+  
+  // Debounce Counters (Frame Counting)
+  elbowDriftFrames: 0,
+  shrugFrames: 0,
+  leanFrames: 0,
+  kneeInwardFrames: 0,
+  leanForwardFrames: 0,
+  liftTooHighFrames: 0
+};
+
+const ERROR_FRAME_THRESHOLD = 8;
+const FEEDBACK_COOLDOWN = 2500; 
+
+// --- UI UPDATE FUNCTIONS ---
+function updateUI(angle, feedback) {
+  // Update counter
+  document.getElementById('counter-display').textContent = state.counter;
+  document.getElementById('stat-reps').textContent = state.counter;
+
+  // Update exercise name
+  const exerciseNames = { curl: 'BICEP CURL', squat: 'SQUATS', lift: 'ARM LIFT' };
+  document.getElementById('exercise-name').textContent = exerciseNames[state.currentExercise];
+
+  // Update side
+  document.getElementById('side-display').textContent = state.side.toUpperCase();
+
+  // Update stage
+  const stageText = !state.readyPositionConfirmed ? 'Ready Position' : (state.stage === 'up' ? 'Extended' : 'Contracted');
+  document.getElementById('stage-display').textContent = stageText.toUpperCase();
+  document.getElementById('status-display').textContent = stageText;
+
+  // Update angle display
+  document.getElementById('angle-value').textContent = Math.floor(angle);
+
+  // Update feedback panel
+  const feedbackEl = document.getElementById('feedback-text');
+  feedbackEl.textContent = feedback || 'Ready to exercise';
+  feedbackEl.classList.remove('success', 'warning', 'error');
+  if (feedback.includes('✓')) feedbackEl.classList.add('success');
+  else if (feedback.includes('⚠')) feedbackEl.classList.add('warning');
+  else if (feedback.includes('ELBOW') || feedback.includes('SHOULDER') || feedback.includes('LEAN')) feedbackEl.classList.add('error');
+
+  // Update stats
+  const totalReps = state.counter + state.consecutiveGoodReps > 0 ? state.counter : 1;
+  const quality = state.counter > 0 ? Math.round((state.consecutiveGoodReps / totalReps) * 100) : 100;
+  document.getElementById('stat-good').textContent = state.consecutiveGoodReps;
+  document.getElementById('stat-quality').textContent = quality + '%';
+
+  // Update active exercise button
+  document.querySelectorAll('.exercise-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`.exercise-btn[onclick*="'${state.currentExercise}'"]`).classList.add('active');
+
+  // Update active side button
+  document.querySelectorAll('.side-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`.side-btn[onclick*="'${state.side}'"]`).classList.add('active');
+}
+
+function switchExercise(exerciseName) {
+  state.currentExercise = exerciseName;
+  state.counter = 0;
+  state.readyPositionConfirmed = false;
+  state.elbowDriftFrames = 0;
+  state.shrugFrames = 0;
+  state.leanFrames = 0;
+  state.consecutiveGoodReps = 0;
+  speak("Switched to " + exerciseName, true);
+  updateUI(0, 'Ready for ' + exerciseName);
+}
+
+function switchSide(sideName) {
+  state.side = sideName;
+  state.readyPositionConfirmed = false;
+  speak("Switched to " + sideName + " side", true);
+  updateUI(0, 'Side changed to ' + sideName);
+}
+
+// --- COMMUNICATION BRIDGE ---
+function speak(text, priority = false) {
+  const now = Date.now();
+  if (priority || (now - state.lastFeedbackTime > FEEDBACK_COOLDOWN)) {
+    state.lastFeedbackTime = now;
+    if(window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'SPEAK', text: text }));
+    }
+  }
+}
+
+function sendStatsToApp(feedbackText, angle) {
+  if(window.ReactNativeWebView) {
+    window.ReactNativeWebView.postMessage(JSON.stringify({
+      type: 'STATS',
+      counter: state.counter,
+      stage: state.stage,
+      feedback: feedbackText,
+      exercise: state.currentExercise,
+      angle: Math.floor(angle)
+    }));
+  }
+}
+
+// --- MATH HELPER ---
+function calculateAngle(a, b, c) {
+  const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+  let angle = Math.abs(radians * 180.0 / Math.PI);
+  if (angle > 180.0) angle = 360 - angle;
+  return angle;
+}
+
+// --- EXERCISE LOGIC ---
+function logicBicepCurl(landmarks) {
+  let s_idx = state.side === 'left' ? 11 : 12;
+  let e_idx = state.side === 'left' ? 13 : 14;
+  let w_idx = state.side === 'left' ? 15 : 16;
+  
+  const shoulder = landmarks[s_idx];
+  const elbow = landmarks[e_idx];
+  const wrist = landmarks[w_idx];
+
+  const angle = calculateAngle(shoulder, elbow, wrist);
+  let feedback = "";
+
+  // A. Ready Check
+  if (!state.readyPositionConfirmed) {
+    if (angle > 150) {
+      state.readyPositionConfirmed = true;
+      state.stage = "up";
+      speak("Start curling", true);
+    } else {
+      feedback = "Extend arm fully";
+    }
+    return { angle, feedback };
+  }
+
+  // B. Form Check: Elbow Drift
+  if (Math.abs(elbow.x - shoulder.x) > 0.20) state.elbowDriftFrames++;
+  else state.elbowDriftFrames = 0;
+
+  if (state.elbowDriftFrames >= ERROR_FRAME_THRESHOLD) {
+    feedback = "⚠ ELBOW OUT";
+    speak("Keep elbow tucked");
+    state.consecutiveGoodReps = 0;
+  }
+
+  // C. Form Check: Shoulder Shrug
+  if (Math.abs(shoulder.y - landmarks[11].y) < 0.05) state.shrugFrames++;
+  else state.shrugFrames = 0;
+
+  if (state.shrugFrames >= ERROR_FRAME_THRESHOLD) {
+    feedback = "⚠ SHOULDERS UP";
+    speak("Lower your shoulders");
+    state.consecutiveGoodReps = 0;
+  }
+
+  // D. Form Check: Body Lean
+  const torsoMidpoint = { x: (landmarks[11].x + landmarks[12].x) / 2, y: (landmarks[11].y + landmarks[12].y) / 2 };
+  if (Math.abs(torsoMidpoint.x - landmarks[23].x) > 0.15) state.leanFrames++;
+  else state.leanFrames = 0;
+
+  if (state.leanFrames >= ERROR_FRAME_THRESHOLD) {
+    feedback = "⚠ BODY LEAN";
+    speak("Stand still");
+    state.consecutiveGoodReps = 0;
+  }
+
+  // E. Rep Counting
+  if (angle > 160) state.stage = "down";
+  if (angle < 35 && state.stage === "down") {
+    state.stage = "up";
+    state.counter++;
+    state.consecutiveGoodReps++;
+    feedback = "✓ GOOD REP";
+    speak(state.counter.toString(), true);
+    if (state.consecutiveGoodReps % 5 === 0) speak("Great work!");
+  }
+  return { angle, feedback };
+}
+
+function logicSquats(landmarks) {
+  const hip = landmarks[23];
+  const knee = landmarks[25];
+  const ankle = landmarks[27];
+  const angle = calculateAngle(hip, knee, ankle);
+  let feedback = "";
+
+  if (!state.readyPositionConfirmed) {
+    if (angle > 165) {
+      state.readyPositionConfirmed = true;
+      state.stage = "down";
+      speak("Start squatting", true);
+    } else {
+      feedback = "Stand straight";
+    }
+    return { angle, feedback };
+  }
+
+  if (angle < 90) state.stage = "up";
+  if (angle > 165 && state.stage === "up") {
+    state.stage = "down";
+    state.counter++;
+    state.consecutiveGoodReps++;
+    feedback = "✓ GOOD SQUAT";
+    speak(state.counter.toString(), true);
+  }
+  return { angle, feedback };
+}
+
+function logicArmLift(landmarks) {
+  const hip = landmarks[23];
+  const shoulder = landmarks[11];
+  const elbow = landmarks[13];
+  const angle = calculateAngle(hip, shoulder, elbow);
+  let feedback = "";
+
+  if (!state.readyPositionConfirmed) {
+      if (angle < 20) {
+          state.readyPositionConfirmed = true;
+          state.stage = "up";
+          speak("Lift arms", true);
+      } else {
+          feedback = "Arms down";
+      }
+      return { angle, feedback };
+  }
+
+  if (angle > 80) state.stage = "down";
+  if (angle < 20 && state.stage === "down") {
+      state.stage = "up";
+      state.counter++;
+      feedback = "✓ GOOD LIFT";
+      speak(state.counter.toString(), true);
+  }
+  return { angle, feedback };
+}
+
+// --- MAIN LOOP ---
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const drawingUtils = new DrawingUtils(ctx);
+
+async function createPoseLandmarker() {
+  const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm");
+  poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      delegate: "GPU"
+    },
+    runningMode: "VIDEO",
+    numPoses: 1
+  });
+  
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } })
+    .then((stream) => {
+      video.srcObject = stream;
+      video.addEventListener('loadeddata', predictWebcam);
+    });
+}
+
+async function predictWebcam() {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  if (poseLandmarker && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    const result = poseLandmarker.detectForVideo(video, performance.now());
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (result.landmarks && result.landmarks.length > 0) {
+      const landmarks = result.landmarks[0];
+      let res = { angle: 0, feedback: "" };
+      
+      if (state.currentExercise === 'curl') res = logicBicepCurl(landmarks);
+      else if (state.currentExercise === 'squat') res = logicSquats(landmarks);
+      else if (state.currentExercise === 'lift') res = logicArmLift(landmarks);
+
+      sendStatsToApp(res.feedback, res.angle);
+      updateUI(res.angle, res.feedback);
+      drawingUtils.drawConnectors(landmarks, PoseLandmarker.POSE_CONNECTIONS, { color: '#00FF00', lineWidth: 4 });
+      drawingUtils.drawLandmarks(landmarks, { color: '#FF0000', lineWidth: 2 });
+    }
+  }
+  requestAnimationFrame(predictWebcam);
+}
+
+// LISTEN FOR APP COMMANDS
+window.addEventListener("message", (event) => {
+    const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+    if(data.type === 'SET_EXERCISE') {
+        state.currentExercise = data.name; 
+        state.counter = 0;
+        state.readyPositionConfirmed = false;
+        state.elbowDriftFrames = 0;
+        state.shrugFrames = 0;
+        state.leanFrames = 0;
+        state.consecutiveGoodReps = 0;
+        speak("Switched to " + data.name, true);
+    }
+});
+
+createPoseLandmarker();
+</script>
+</body>
+</html>
